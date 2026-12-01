@@ -202,7 +202,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_ID: ${{ github.event.release.id }}
           TAG: ${{ github.event.release.tag_name }}
-          IMAGE_BASE: ${{ env.REGISTRY }}/${{ github.repository_owner }}
+          IMAGE_BASE: ${{ env.REGISTRY }}/${{ github.repository }}
         run: |
           images="coop-server coop-worker coop-client coop-migrations"
           assets=$(gh api "repos/$GH_REPO/releases/$RELEASE_ID/assets" --jq '.[].name')
@@ -276,7 +276,7 @@ jobs:
       - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         id: meta
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.image }}
           tags: ${{ env.TAGS }}
           flavor: latest=${{ needs.changes.outputs.latest || 'auto' }}
 
@@ -303,7 +303,7 @@ jobs:
 
       - uses: $/.github/actions/scan-image
         with:
-          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}@${{ steps.build.outputs.digest }}
+          image: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.image }}@${{ steps.build.outputs.digest }}
           category: trivy-${{ matrix.image }}-${{ needs.changes.outputs.scan-channel }}
           ref: ${{ needs.changes.outputs.scan-ref }}
           sha: ${{ github.sha }}
@@ -312,7 +312,7 @@ jobs:
         id: sbom
         continue-on-error: ${{ needs.changes.outputs.strict != 'true' }}
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}@${{ steps.build.outputs.digest }}
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.image }}@${{ steps.build.outputs.digest }}
           SBOM: sbom.cdx.json
         # Trivy doesn't list the Node.js runtime, so add it from the node base
         # image's NODE_VERSION.
@@ -328,7 +328,7 @@ jobs:
         if: steps.sbom.outcome == 'success'
         continue-on-error: ${{ needs.changes.outputs.strict != 'true' }}
         with:
-          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
+          subject-name: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.image }}
           subject-digest: ${{ steps.build.outputs.digest }}
           sbom-path: sbom.cdx.json
           push-to-registry: true
@@ -369,7 +369,7 @@ jobs:
       - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         id: meta
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-client
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/coop-client
           tags: ${{ env.TAGS }}
           flavor: latest=${{ needs.changes.outputs.latest || 'auto' }}
 
@@ -392,7 +392,7 @@ jobs:
 
       - uses: $/.github/actions/scan-image
         with:
-          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-client@${{ steps.build.outputs.digest }}
+          image: ${{ env.REGISTRY }}/${{ github.repository }}/coop-client@${{ steps.build.outputs.digest }}
           category: trivy-coop-client-${{ needs.changes.outputs.scan-channel }}
           ref: ${{ needs.changes.outputs.scan-ref }}
           sha: ${{ github.sha }}
@@ -401,7 +401,7 @@ jobs:
         id: sbom
         continue-on-error: ${{ needs.changes.outputs.strict != 'true' }}
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-client@${{ steps.build.outputs.digest }}
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}/coop-client@${{ steps.build.outputs.digest }}
           SBOM: sbom.cdx.json
         run: '"$RUNNER_TEMP/trivy-bin/trivy" image --quiet --platform linux/amd64 --format cyclonedx --output "$SBOM" "$IMAGE"'
 
@@ -409,7 +409,7 @@ jobs:
         if: steps.sbom.outcome == 'success'
         continue-on-error: ${{ needs.changes.outputs.strict != 'true' }}
         with:
-          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-client
+          subject-name: ${{ env.REGISTRY }}/${{ github.repository }}/coop-client
           subject-digest: ${{ steps.build.outputs.digest }}
           sbom-path: sbom.cdx.json
           push-to-registry: true
@@ -454,7 +454,7 @@ jobs:
       - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         id: meta
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-migrations
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/coop-migrations
           tags: ${{ env.TAGS }}
           flavor: latest=${{ needs.changes.outputs.latest || 'auto' }}
 
@@ -474,7 +474,7 @@ jobs:
 
       - uses: $/.github/actions/scan-image
         with:
-          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-migrations@${{ steps.build.outputs.digest }}
+          image: ${{ env.REGISTRY }}/${{ github.repository }}/coop-migrations@${{ steps.build.outputs.digest }}
           category: trivy-coop-migrations-${{ needs.changes.outputs.scan-channel }}
           ref: ${{ needs.changes.outputs.scan-ref }}
           sha: ${{ github.sha }}
@@ -483,7 +483,7 @@ jobs:
         id: sbom
         continue-on-error: ${{ needs.changes.outputs.strict != 'true' }}
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-migrations@${{ steps.build.outputs.digest }}
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}/coop-migrations@${{ steps.build.outputs.digest }}
           SBOM: sbom.cdx.json
         # Trivy doesn't list the Node.js runtime, so add it from the node base
         # image's NODE_VERSION.
@@ -497,7 +497,7 @@ jobs:
         if: steps.sbom.outcome == 'success'
         continue-on-error: ${{ needs.changes.outputs.strict != 'true' }}
         with:
-          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/coop-migrations
+          subject-name: ${{ env.REGISTRY }}/${{ github.repository }}/coop-migrations
           subject-digest: ${{ steps.build.outputs.digest }}
           sbom-path: sbom.cdx.json
           push-to-registry: true
@@ -584,7 +584,7 @@ jobs:
       - uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         id: meta
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.image }}
           tags: ${{ env.TAGS }}
           flavor: latest=${{ needs.changes.outputs.latest || 'auto' }}
 
@@ -592,7 +592,7 @@ jobs:
       # attestations are bound to it.
       - name: Tag prepared image
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.image }}
           DIGEST: ${{ fromJSON(needs.changes.outputs.digests)[matrix.image] }}
           NEW_TAGS: ${{ steps.meta.outputs.tags }}
         run: |
@@ -612,7 +612,7 @@ jobs:
 
       - uses: $/.github/actions/scan-image
         with:
-          image: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ matrix.image }}@${{ fromJSON(needs.changes.outputs.digests)[matrix.image] }}
+          image: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.image }}@${{ fromJSON(needs.changes.outputs.digests)[matrix.image] }}
           category: trivy-${{ matrix.image }}-${{ needs.changes.outputs.scan-channel }}
           ref: ${{ needs.changes.outputs.scan-ref }}
           sha: ${{ github.sha }}
